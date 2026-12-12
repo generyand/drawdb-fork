@@ -55,6 +55,7 @@ const en = {
     strict_mode: "Strict mode",
     field_details: "Column details",
     reset_view: "Reset view",
+    focus_on_table: "Focus on this table",
     show_grid: "Show grid",
     snap_to_grid: "Snap to grid",
     show_datatype: "Show datatype",
