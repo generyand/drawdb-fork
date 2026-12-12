@@ -53,7 +53,6 @@ import { State, noteWidth } from "../../data/constants";
 import { nanoid } from "nanoid";
 import {
   computeFocusVisibility,
-  getDefaultFocusResolver,
   isRelationshipDimmed,
   isTableDimmed,
   resolveSelectedTableId,
@@ -70,7 +69,7 @@ const notDragging = {
   grabOffset: { x: 0, y: 0 },
 };
 
-export default function Canvas({ resolveDirectConnections } = {}) {
+export default function Canvas() {
   const { t } = useTranslation();
 
   const canvasRef = useRef(null);
@@ -216,10 +215,8 @@ export default function Canvas({ resolveDirectConnections } = {}) {
         focusEnabled,
         selectedTableId: focusedTableId,
         relationships,
-        resolveConnections:
-          resolveDirectConnections ?? getDefaultFocusResolver(),
       }),
-    [focusEnabled, focusedTableId, relationships, resolveDirectConnections],
+    [focusEnabled, focusedTableId, relationships],
   );
 
   const { getTableRect, resolveAreaId, persistInferredAreaIds } =
