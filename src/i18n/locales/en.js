@@ -448,6 +448,9 @@ const en = {
     cloud: "Cloud",
     local: "Local",
     you: "You",
+    focus_on_this_table: "Focus on this table",
+    select_table_to_focus:
+      "Select a table to focus on its direct relationships",
     owner: "Owner",
     user_with_id: "User {{id}}",
     no_diagrams_match_filters: "No diagrams match your filters.",
