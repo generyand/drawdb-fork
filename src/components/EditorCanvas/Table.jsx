@@ -51,6 +51,7 @@ const shadowInset = 12;
 export default memo(function Table({
   tableData,
   isSelected,
+  isDimmed = false,
   database,
   relatedFieldKeys,
   onPointerDown,
@@ -242,6 +243,13 @@ export default memo(function Table({
         width={width + shadowInset * 2}
         height={height + shadowInset * 2}
         className="group"
+        data-table-id={tableData.id}
+        data-table-name={tableData.name}
+        data-dimmed={isDimmed ? "true" : "false"}
+        style={{
+          opacity: isDimmed ? 0.2 : 1,
+          transition: "opacity 150ms ease",
+        }}
         onPointerDown={() => onPointerDown(tableData, ObjectType.TABLE)}
         onPointerEnter={(e) => e.isPrimary && setHovered(true)}
         onPointerLeave={(e) => e.isPrimary && setHovered(false)}
