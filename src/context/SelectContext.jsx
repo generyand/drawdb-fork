@@ -1,4 +1,4 @@
-import { createContext, useMemo, useState } from "react";
+import { createContext, useEffect, useMemo, useState } from "react";
 import { ObjectType, Tab } from "../data/constants";
 
 export const SelectContext = createContext(null);
@@ -15,15 +15,26 @@ export default function SelectContextProvider({ children }) {
     openFromToolbar: false, // this is to handle triggering onClickOutside when sidebar is disabled
   });
   const [bulkSelectedElements, setBulkSelectedElements] = useState([]);
+  const [focusMode, setFocusMode] = useState(false);
+
+  useEffect(() => {
+    if (
+      selectedElement.element !== ObjectType.TABLE ||
+      selectedElement.id == null ||
+      selectedElement.id === -1
+    ) {
+      setFocusMode(false);
+    }
+  }, [selectedElement.element, selectedElement.id]);
 
   const actions = useMemo(
-    () => ({ setSelectedElement, setBulkSelectedElements }),
+    () => ({ setSelectedElement, setBulkSelectedElements, setFocusMode }),
     [],
   );
 
   const value = useMemo(
-    () => ({ ...actions, selectedElement, bulkSelectedElements }),
-    [actions, selectedElement, bulkSelectedElements],
+    () => ({ ...actions, selectedElement, bulkSelectedElements, focusMode }),
+    [actions, selectedElement, bulkSelectedElements, focusMode],
   );
 
   return (

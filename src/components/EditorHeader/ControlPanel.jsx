@@ -218,7 +218,14 @@ export default function ControlPanel({
   const { notes, setNotes, updateNote, addNote, deleteNote } = useNotes();
   const { areas, setAreas, updateArea, addArea, deleteArea } = useAreas();
   const { undoStack, redoStack, setUndoStack, setRedoStack } = useUndoRedo();
-  const { selectedElement, setSelectedElement } = useSelect();
+  const { selectedElement, setSelectedElement, focusMode, setFocusMode } =
+    useSelect();
+  const hasSelectedTable =
+    selectedElement.element === ObjectType.TABLE &&
+    selectedElement.id != null &&
+    selectedElement.id !== -1 &&
+    tables.some((table) => `${table.id}` === `${selectedElement.id}`);
+  const isFocusActive = focusMode && hasSelectedTable;
   const { transform, setTransform } = useTransform();
   const { t, i18n } = useTranslation();
   const { version, gistId, setGistId } = useContext(IdContext);
@@ -2381,6 +2388,23 @@ export default function ControlPanel({
               <i className="fa-solid fa-wand-magic-sparkles" />
             </button>
           </Dropdown>
+          <Divider layout="vertical" margin="8px" />
+          <Tooltip content={t("focus_on_table")} position="bottom">
+            <button
+              type="button"
+              aria-pressed={isFocusActive}
+              className={`py-1 px-2.5 rounded-sm flex items-center gap-1.5 text-sm font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
+                isFocusActive
+                  ? "bg-blue-500 text-white hover:bg-blue-600"
+                  : "hover-2"
+              }`}
+              disabled={!hasSelectedTable}
+              onClick={() => setFocusMode((prev) => !prev)}
+            >
+              <i className="fa-solid fa-crosshairs" />
+              <span>{t("focus_on_table")}</span>
+            </button>
+          </Tooltip>
           <Divider layout="vertical" margin="8px" />
           <Tooltip content={t("save")} position="bottom">
             <button

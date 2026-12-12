@@ -30,6 +30,7 @@ export default memo(function Relationship({
   endTable,
   startRelatedFieldKeys,
   endRelatedFieldKeys,
+  isDimmed = false,
 }) {
   const { layout } = useLayout();
   const { setSelectedElement } = useContext(SelectActionsContext);
@@ -56,6 +57,7 @@ export default memo(function Relationship({
       endTable={endTable}
       startRelatedFieldKeys={startRelatedFieldKeys}
       endRelatedFieldKeys={endRelatedFieldKeys}
+      isDimmed={isDimmed}
       onEdit={edit}
     />
   );
@@ -100,6 +102,7 @@ const RelationshipPath = memo(function RelationshipPath({
   endTable,
   startRelatedFieldKeys,
   endRelatedFieldKeys,
+  isDimmed = false,
   onEdit,
 }) {
   const { settings } = useSettings();
@@ -235,6 +238,12 @@ const RelationshipPath = memo(function RelationshipPath({
   return (
     <g
       className="select-none group"
+      data-relationship-id={data.id}
+      data-focus-dimmed={isDimmed ? "true" : "false"}
+      style={{
+        opacity: isDimmed ? 0.2 : 1,
+        transition: "opacity 150ms ease",
+      }}
       onDoubleClick={onEdit}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}

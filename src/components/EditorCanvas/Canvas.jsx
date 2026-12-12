@@ -39,6 +39,11 @@ import {
   getRelatedFieldKeysByTable,
 } from "../../utils/utils";
 import {
+  getCanvasFocusState,
+  isRelationshipDimmed,
+  isTableDimmed,
+} from "../../utils/focus";
+import {
   getViewHeight,
   getViewWidth,
   resolveViewColumns,
@@ -87,6 +92,7 @@ export default function Canvas() {
     setSelectedElement,
     bulkSelectedElements,
     setBulkSelectedElements,
+    focusMode,
   } = useSelect();
   const [dragging, setDragging] = useState(notDragging);
   const [linking, setLinking] = useState(false);
@@ -188,6 +194,29 @@ export default function Canvas() {
     }
     return ids;
   }, [bulkSelectedElements, selectedElement.element, selectedElement.id]);
+
+  const selectedTableId = useMemo(() => {
+    if (
+      selectedElement.element !== ObjectType.TABLE ||
+      selectedElement.id == null ||
+      selectedElement.id === -1
+    ) {
+      return null;
+    }
+    const match = tables.find(
+      (table) => `${table.id}` === `${selectedElement.id}`,
+    );
+    return match ? match.id : null;
+  }, [selectedElement.element, selectedElement.id, tables]);
+
+  const focusState = useMemo(
+    () =>
+      getCanvasFocusState({
+        isFocused: focusMode,
+        selectedTableId,
+      }),
+    [focusMode, selectedTableId],
+  );
 
   const { getTableRect, resolveAreaId, persistInferredAreaIds } =
     useAreaMembership();
@@ -1008,6 +1037,7 @@ export default function Canvas() {
                   e.startTableId,
                 )}
                 endRelatedFieldKeys={relatedFieldKeysByTable.get(e.endTableId)}
+                isDimmed={isRelationshipDimmed(e.id, focusState)}
               />
             ),
           )}
@@ -1017,6 +1047,7 @@ export default function Canvas() {
                 key={table.id}
                 tableData={table}
                 isSelected={selectedTableIds.has(table.id)}
+                isDimmed={isTableDimmed(table.id, focusState)}
                 database={database}
                 relatedFieldKeys={relatedFieldKeysByTable.get(table.id)}
                 setHoveredTable={setHoveredTable}
