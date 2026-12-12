@@ -12,6 +12,7 @@ import {
   defaultRelationshipColor,
 } from "../../data/constants";
 import { Toast } from "@douyinfe/semi-ui";
+import { IconEyeOpened } from "@douyinfe/semi-icons";
 import Table, { TableEditSheet } from "./Table";
 import View from "./View";
 import Area from "./Area";
@@ -50,6 +51,13 @@ import {
 } from "../../utils/rect";
 import { State, noteWidth } from "../../data/constants";
 import { nanoid } from "nanoid";
+import {
+  computeFocusVisibility,
+  getDefaultFocusResolver,
+  isRelationshipDimmed,
+  isTableDimmed,
+  resolveSelectedTableId,
+} from "../../utils/focusMode";
 
 const noHiddenAreas = {
   areaHiddenTableIds: new Set(),
@@ -62,7 +70,7 @@ const notDragging = {
   grabOffset: { x: 0, y: 0 },
 };
 
-export default function Canvas() {
+export default function Canvas({ resolveDirectConnections } = {}) {
   const { t } = useTranslation();
 
   const canvasRef = useRef(null);
@@ -188,6 +196,31 @@ export default function Canvas() {
     }
     return ids;
   }, [bulkSelectedElements, selectedElement.element, selectedElement.id]);
+
+  const [focusEnabled, setFocusEnabled] = useState(false);
+
+  const focusedTableId = useMemo(
+    () => resolveSelectedTableId(selectedElement, tables),
+    [selectedElement, tables],
+  );
+
+  useEffect(() => {
+    if (focusedTableId === null && focusEnabled) {
+      setFocusEnabled(false);
+    }
+  }, [focusedTableId, focusEnabled]);
+
+  const focusState = useMemo(
+    () =>
+      computeFocusVisibility({
+        focusEnabled,
+        selectedTableId: focusedTableId,
+        relationships,
+        resolveConnections:
+          resolveDirectConnections ?? getDefaultFocusResolver(),
+      }),
+    [focusEnabled, focusedTableId, relationships, resolveDirectConnections],
+  );
 
   const { getTableRect, resolveAreaId, persistInferredAreaIds } =
     useAreaMembership();
@@ -933,7 +966,33 @@ export default function Canvas() {
   );
 
   return (
-    <div className="grow h-full touch-none" id="canvas">
+    <div className="grow h-full touch-none relative" id="canvas">
+      <div
+        className="absolute top-3 right-4 z-20"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-pressed={focusState.isFocusActive}
+          disabled={!focusState.isFocusActive && focusedTableId === null}
+          title={
+            focusedTableId === null
+              ? t("select_table_to_focus")
+              : t("focus_on_this_table")
+          }
+          onClick={() => setFocusEnabled((prev) => !prev)}
+          className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium shadow-md select-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            focusState.isFocusActive
+              ? "border-blue-500 bg-blue-600 text-white hover:bg-blue-700"
+              : settings.mode === "dark"
+                ? "border-zinc-600 bg-zinc-800/95 text-zinc-100 hover:bg-zinc-700"
+                : "border-zinc-300 bg-white/95 text-zinc-800 hover:bg-zinc-100"
+          }`}
+        >
+          <IconEyeOpened size="small" />
+          <span>{t("focus_on_this_table")}</span>
+        </button>
+      </div>
       <div
         className="w-full h-full"
         style={{
@@ -1008,6 +1067,7 @@ export default function Canvas() {
                   e.startTableId,
                 )}
                 endRelatedFieldKeys={relatedFieldKeysByTable.get(e.endTableId)}
+                isDimmed={isRelationshipDimmed(e.id, focusState)}
               />
             ),
           )}
@@ -1017,6 +1077,7 @@ export default function Canvas() {
                 key={table.id}
                 tableData={table}
                 isSelected={selectedTableIds.has(table.id)}
+                isDimmed={isTableDimmed(table.id, focusState)}
                 database={database}
                 relatedFieldKeys={relatedFieldKeysByTable.get(table.id)}
                 setHoveredTable={setHoveredTable}
